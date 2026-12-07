@@ -1,0 +1,81 @@
+export interface BibleBookMeta {
+  name: string;
+  usfm: string;
+  chapters: number;
+  testament: 'OT' | 'NT';
+  order: number;
+}
+
+export const BIBLE_BOOKS: BibleBookMeta[] = [
+  { order: 1, name: 'Genesis', usfm: 'GEN', chapters: 50, testament: 'OT' },
+  { order: 2, name: 'Exodus', usfm: 'EXO', chapters: 40, testament: 'OT' },
+  { order: 3, name: 'Leviticus', usfm: 'LEV', chapters: 27, testament: 'OT' },
+  { order: 4, name: 'Numbers', usfm: 'NUM', chapters: 36, testament: 'OT' },
+  { order: 5, name: 'Deuteronomy', usfm: 'DEU', chapters: 34, testament: 'OT' },
+  { order: 6, name: 'Joshua', usfm: 'JOS', chapters: 24, testament: 'OT' },
+  { order: 7, name: 'Judges', usfm: 'JDG', chapters: 21, testament: 'OT' },
+  { order: 8, name: 'Ruth', usfm: 'RUT', chapters: 4, testament: 'OT' },
+  { order: 9, name: '1 Samuel', usfm: '1SA', chapters: 31, testament: 'OT' },
+  { order: 10, name: '2 Samuel', usfm: '2SA', chapters: 24, testament: 'OT' },
+  { order: 11, name: '1 Kings', usfm: '1KI', chapters: 22, testament: 'OT' },
+  { order: 12, name: '2 Kings', usfm: '2KI', chapters: 25, testament: 'OT' },
+  { order: 13, name: '1 Chronicles', usfm: '1CH', chapters: 29, testament: 'OT' },
+  { order: 14, name: '2 Chronicles', usfm: '2CH', chapters: 36, testament: 'OT' },
+  { order: 15, name: 'Ezra', usfm: 'EZR', chapters: 10, testament: 'OT' },
+  { order: 16, name: 'Nehemiah', usfm: 'NEH', chapters: 13, testament: 'OT' },
+  { order: 17, name: 'Esther', usfm: 'EST', chapters: 10, testament: 'OT' },
+  { order: 18, name: 'Job', usfm: 'JOB', chapters: 42, testament: 'OT' },
+  { order: 19, name: 'Psalms', usfm: 'PSA', chapters: 150, testament: 'OT' },
+  { order: 20, name: 'Proverbs', usfm: 'PRO', chapters: 31, testament: 'OT' },
+  { order: 21, name: 'Ecclesiastes', usfm: 'ECC', chapters: 12, testament: 'OT' },
+  { order: 22, name: 'Song of Solomon', usfm: 'SNG', chapters: 8, testament: 'OT' },
+  { order: 23, name: 'Isaiah', usfm: 'ISA', chapters: 66, testament: 'OT' },
+  { order: 24, name: 'Jeremiah', usfm: 'JER', chapters: 52, testament: 'OT' },
+  { order: 25, name: 'Lamentations', usfm: 'LAM', chapters: 5, testament: 'OT' },
+  { order: 26, name: 'Ezekiel', usfm: 'EZK', chapters: 48, testament: 'OT' },
+  { order: 27, name: 'Daniel', usfm: 'DAN', chapters: 12, testament: 'OT' },
+  { order: 28, name: 'Hosea', usfm: 'HOS', chapters: 14, testament: 'OT' },
+  { order: 29, name: 'Joel', usfm: 'JOL', chapters: 3, testament: 'OT' },
+  { order: 30, name: 'Amos', usfm: 'AMO', chapters: 9, testament: 'OT' },
+  { order: 31, name: 'Obadiah', usfm: 'OBA', chapters: 1, testament: 'OT' },
+  { order: 32, name: 'Jonah', usfm: 'JON', chapters: 4, testament: 'OT' },
+  { order: 33, name: 'Micah', usfm: 'MIC', chapters: 7, testament: 'OT' },
+  { order: 34, name: 'Nahum', usfm: 'NAM', chapters: 3, testament: 'OT' },
+  { order: 35, name: 'Habakkuk', usfm: 'HAB', chapters: 3, testament: 'OT' },
+  { order: 36, name: 'Zephaniah', usfm: 'ZEP', chapters: 3, testament: 'OT' },
+  { order: 37, name: 'Haggai', usfm: 'HAG', chapters: 2, testament: 'OT' },
+  { order: 38, name: 'Zechariah', usfm: 'ZEC', chapters: 14, testament: 'OT' },
+  { order: 39, name: 'Malachi', usfm: 'MAL', chapters: 4, testament: 'OT' },
+  { order: 40, name: 'Matthew', usfm: 'MAT', chapters: 28, testament: 'NT' },
+  { order: 41, name: 'Mark', usfm: 'MRK', chapters: 16, testament: 'NT' },
+  { order: 42, name: 'Luke', usfm: 'LUK', chapters: 24, testament: 'NT' },
+  { order: 43, name: 'John', usfm: 'JHN', chapters: 21, testament: 'NT' },
+  { order: 44, name: 'Acts', usfm: 'ACT', chapters: 28, testament: 'NT' },
+  { order: 45, name: 'Romans', usfm: 'ROM', chapters: 16, testament: 'NT' },
+  { order: 46, name: '1 Corinthians', usfm: '1CO', chapters: 16, testament: 'NT' },
+  { order: 47, name: '2 Corinthians', usfm: '2CO', chapters: 13, testament: 'NT' },
+  { order: 48, name: 'Galatians', usfm: 'GAL', chapters: 6, testament: 'NT' },
+  { order: 49, name: 'Ephesians', usfm: 'EPH', chapters: 6, testament: 'NT' },
+  { order: 50, name: 'Philippians', usfm: 'PHP', chapters: 4, testament: 'NT' },
+  { order: 51, name: 'Colossians', usfm: 'COL', chapters: 4, testament: 'NT' },
+  { order: 52, name: '1 Thessalonians', usfm: '1TH', chapters: 5, testament: 'NT' },
+  { order: 53, name: '2 Thessalonians', usfm: '2TH', chapters: 3, testament: 'NT' },
+  { order: 54, name: '1 Timothy', usfm: '1TI', chapters: 6, testament: 'NT' },
+  { order: 55, name: '2 Timothy', usfm: '2TI', chapters: 4, testament: 'NT' },
+  { order: 56, name: 'Titus', usfm: 'TIT', chapters: 3, testament: 'NT' },
+  { order: 57, name: 'Philemon', usfm: 'PHM', chapters: 1, testament: 'NT' },
+  { order: 58, name: 'Hebrews', usfm: 'HEB', chapters: 13, testament: 'NT' },
+  { order: 59, name: 'James', usfm: 'JAS', chapters: 5, testament: 'NT' },
+  { order: 60, name: '1 Peter', usfm: '1PE', chapters: 5, testament: 'NT' },
+  { order: 61, name: '2 Peter', usfm: '2PE', chapters: 3, testament: 'NT' },
+  { order: 62, name: '1 John', usfm: '1JN', chapters: 5, testament: 'NT' },
+  { order: 63, name: '2 John', usfm: '2JN', chapters: 1, testament: 'NT' },
+  { order: 64, name: '3 John', usfm: '3JN', chapters: 1, testament: 'NT' },
+  { order: 65, name: 'Jude', usfm: 'JUD', chapters: 1, testament: 'NT' },
+  { order: 66, name: 'Revelation', usfm: 'REV', chapters: 22, testament: 'NT' },
+];
+
+export function getBookMeta(bookName: string): BibleBookMeta | undefined {
+  const normalized = bookName === 'Psalm' ? 'Psalms' : bookName;
+  return BIBLE_BOOKS.find((b) => b.name.toLowerCase() === normalized.toLowerCase());
+}

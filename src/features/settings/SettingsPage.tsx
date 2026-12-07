@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LogOut } from 'lucide-react';
 import { Layout } from '../../components/Layout';
@@ -15,6 +15,12 @@ import {
   setDailyGameCap,
 } from '../../lib/settings';
 import { DEFAULT_BIBLES, fetchAvailableBibles } from '../../lib/bibleApi';
+import {
+  BUILT_IN_PLANS,
+  findBuiltInPlanByNameOrSlug,
+  getLocalPlanSelection,
+  setLocalPlanSelection,
+} from '../../lib/readingPlans';
 
 export function SettingsPage() {
   const { user, signOut } = useAuth();
@@ -25,6 +31,9 @@ export function SettingsPage() {
   const [theme, setTheme] = useState<ThemeMode>(getStoredTheme());
   const [gameCap, setGameCapState] = useState<number>(getDailyGameCap());
   const [bibleId, setBibleIdState] = useState<string>(getBibleId());
+  const [localPlanSlug, setLocalPlanSlug] = useState<string>(
+    () => getLocalPlanSelection()?.slug ?? '',
+  );
 
   const { data: availableBibles = DEFAULT_BIBLES } = useQuery({
     queryKey: ['api_bibles'],
@@ -32,7 +41,7 @@ export function SettingsPage() {
     staleTime: 1000 * 60 * 60 * 24,
   });
 
-  const { data: plans = [] } = useQuery({
+  const { data: dbPlans = [] } = useQuery({
     queryKey: ['reading_plans'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -49,23 +58,73 @@ export function SettingsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_plan')
-        .select('plan_id, start_date')
+        .select('plan_id, start_date, reading_plans(name)')
         .maybeSingle();
       if (error) throw error;
-      return data;
+      return data as {
+        plan_id: number;
+        start_date: string;
+        reading_plans: { name: string } | { name: string }[] | null;
+      } | null;
     },
   });
 
+  const activePlanKey = useMemo(() => {
+    if (localPlanSlug) return localPlanSlug;
+    const rp = userPlan?.reading_plans;
+    const dbName = Array.isArray(rp) ? rp[0]?.name : rp?.name;
+    if (dbName) {
+      const match = findBuiltInPlanByNameOrSlug(dbName);
+      if (match) return match.slug;
+      return `db:${userPlan?.plan_id}`;
+    }
+    return '';
+  }, [localPlanSlug, userPlan]);
+
+  const planOptions = useMemo(() => {
+    const builtInNames = new Set(BUILT_IN_PLANS.map((p) => p.name.toLowerCase()));
+    const extraDb = dbPlans
+      .filter((p) => !builtInNames.has(p.name.toLowerCase()))
+      .map((p) => ({
+        key: `db:${p.id}`,
+        name: p.name,
+        description: p.description ?? '',
+        dbId: p.id,
+      }));
+    return [
+      ...BUILT_IN_PLANS.map((p) => ({
+        key: p.slug,
+        name: p.name,
+        description: p.description,
+        dbId: dbPlans.find((d) => d.name.toLowerCase() === p.name.toLowerCase())?.id,
+      })),
+      ...extraDb,
+    ];
+  }, [dbPlans]);
+
   const updatePlanMutation = useMutation({
-    mutationFn: async (planId: number) => {
-      const { error } = await supabase
-        .from('user_plan')
-        .upsert({ plan_id: planId, start_date: today }, { onConflict: 'user_id' });
-      if (error) throw error;
+    mutationFn: async (selectedKey: string) => {
+      const opt = planOptions.find((o) => o.key === selectedKey);
+      if (!opt) return;
+
+      if (opt.dbId) {
+        const { error } = await supabase
+          .from('user_plan')
+          .upsert({ plan_id: opt.dbId, start_date: today }, { onConflict: 'user_id' });
+        if (error) throw error;
+      }
+
+      if (!selectedKey.startsWith('db:')) {
+        setLocalPlanSelection({ slug: selectedKey, start_date: today });
+        setLocalPlanSlug(selectedKey);
+      } else {
+        setLocalPlanSelection(null);
+        setLocalPlanSlug('');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user_plan'] });
-      showToast('Reading plan updated', 'success');
+      showToast('Reading plan updated (starts Day 1 today)', 'success');
     },
     onError: (err) => {
       showToast(err instanceof Error ? err.message : 'Could not update plan', 'error');
@@ -119,15 +178,15 @@ export function SettingsPage() {
         <section className="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-4 space-y-3">
           <h2 className="text-sm font-semibold">Reading plan</h2>
           <select
-            value={userPlan?.plan_id ?? ''}
+            value={activePlanKey}
             onChange={(e) => {
-              if (e.target.value) updatePlanMutation.mutate(Number(e.target.value));
+              if (e.target.value) updatePlanMutation.mutate(e.target.value);
             }}
             className="w-full min-h-[44px] px-3 rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-950 text-sm"
           >
             <option value="">Select a reading plan...</option>
-            {plans.map((p) => (
-              <option key={p.id} value={p.id}>
+            {planOptions.map((p) => (
+              <option key={p.key} value={p.key}>
                 {p.name}
               </option>
             ))}
@@ -169,7 +228,8 @@ export function SettingsPage() {
 
         <section className="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-4 space-y-3">
           <div className="text-xs text-stone-500 dark:text-stone-400">
-            Signed in as <span className="font-medium text-stone-800 dark:text-stone-200">{user?.email}</span>
+            Signed in as{' '}
+            <span className="font-medium text-stone-800 dark:text-stone-200">{user?.email}</span>
           </div>
           <button
             type="button"

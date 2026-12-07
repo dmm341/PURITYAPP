@@ -3,13 +3,16 @@ import { useQuery } from '@tanstack/react-query';
 import {
   BookOpen,
   Brain,
+  CheckCircle2,
+  Clock,
   Flame,
   Gamepad2,
   HeartHandshake,
+  Lock,
   LogOut,
   PlayCircle,
-  CheckCircle2,
-  Lock,
+  ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { Layout } from '../../components/Layout';
 import { useAuth } from '../auth/AuthContext';
@@ -76,6 +79,10 @@ export function HomePage() {
   const gamesPlayed = todayActivity.find((a) => a.kind === 'game')?.count ?? 0;
   const gamesUnlocked = readDone || memorizeDone;
   const gamesRemaining = Math.max(0, gameCap - gamesPlayed);
+  const dailyCoreComplete = readDone && dueCount === 0;
+
+  const twoMinTarget = dueCount > 0 ? '/memorize' : '/reset';
+  const twoMinLabel = dueCount > 0 ? `${dueCount} due` : '45s reset';
 
   const handleSignOut = async () => {
     try {
@@ -87,7 +94,7 @@ export function HomePage() {
 
   return (
     <Layout title="I'm free">
-      <div className="space-y-6">
+      <div className="space-y-5">
         <section className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs uppercase tracking-wider text-stone-500 dark:text-stone-400 font-medium">
@@ -104,6 +111,77 @@ export function HomePage() {
             <span>{streak}d</span>
           </div>
         </section>
+
+        {dailyCoreComplete ? (
+          <section className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-4 flex items-start gap-3">
+            <Sparkles className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <h3 className="text-sm font-semibold text-emerald-950 dark:text-emerald-100">
+                Today&apos;s core rhythm is complete
+              </h3>
+              <p className="text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
+                You&apos;ve read Scripture and cleared your memory reviews. You&apos;re free to lock
+                your phone and go enjoy your day.
+              </p>
+            </div>
+          </section>
+        ) : (
+          <section aria-label="Quick start by free time" className="space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
+              <Clock className="w-3.5 h-3.5" />
+              <span>How much time do you have?</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <Link
+                to={twoMinTarget}
+                className="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-amber-500 p-3 text-center transition-colors min-h-[64px] flex flex-col justify-center"
+              >
+                <span className="text-sm font-semibold">2 min</span>
+                <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                  {twoMinLabel}
+                </span>
+              </Link>
+              <Link
+                to="/read"
+                className="rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/80 hover:border-amber-500 p-3 text-center transition-colors min-h-[64px] flex flex-col justify-center"
+              >
+                <span className="text-sm font-semibold text-amber-950 dark:text-amber-100">
+                  10 min
+                </span>
+                <span className="text-[11px] text-amber-800 dark:text-amber-300">
+                  Today&apos;s plan
+                </span>
+              </Link>
+              <Link
+                to="/watch"
+                className="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-amber-500 p-3 text-center transition-colors min-h-[64px] flex flex-col justify-center"
+              >
+                <span className="text-sm font-semibold">20 min</span>
+                <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                  Daily pick
+                </span>
+              </Link>
+            </div>
+          </section>
+        )}
+
+        <Link
+          to="/reset"
+          className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 shadow-xs hover:opacity-95 transition-opacity min-h-[56px]"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <ShieldCheck className="w-5 h-5 text-amber-400 dark:text-amber-600 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-sm font-semibold">Fighting an urge to scroll?</div>
+              <div className="text-xs text-stone-300 dark:text-stone-600 truncate">
+                45-second truth, stillness &amp; prayer reset
+              </div>
+            </div>
+          </div>
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/15 dark:bg-black/10 shrink-0">
+            Reset
+          </span>
+        </Link>
 
         <section className="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-5 shadow-xs">
           <p className="text-[11px] uppercase tracking-wider font-semibold text-amber-700 dark:text-amber-400 mb-2">
@@ -135,7 +213,9 @@ export function HomePage() {
                 {readDone ? 'Done today — keep reading if you like' : "Today's Scripture passage"}
               </div>
             </div>
-            {readDone && <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />}
+            {readDone && (
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            )}
           </Link>
 
           <Link
@@ -163,7 +243,9 @@ export function HomePage() {
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-base">Memorize</div>
               <div className="text-sm text-stone-500 dark:text-stone-400">
-                {dueCount > 0 ? `${dueCount} verse${dueCount === 1 ? '' : 's'} due today` : 'All caught up for today'}
+                {dueCount > 0
+                  ? `${dueCount} verse${dueCount === 1 ? '' : 's'} due today`
+                  : 'All caught up for today'}
               </div>
             </div>
             {dueCount > 0 && (

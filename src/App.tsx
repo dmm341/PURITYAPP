@@ -9,6 +9,7 @@ import { WatchPage } from './features/watch/WatchPage';
 import { PrayPage } from './features/pray/PrayPage';
 import { PlayPage } from './features/play/PlayPage';
 import { SettingsPage } from './features/settings/SettingsPage';
+import { ResetPage } from './features/reset/ResetPage';
 import { ToastProvider } from './components/Toast';
 
 const queryClient = new QueryClient({
@@ -47,6 +48,7 @@ function AppRoutes() {
       <Route path="/watch" element={<WatchPage />} />
       <Route path="/pray" element={<PrayPage />} />
       <Route path="/play" element={<PlayPage />} />
+      <Route path="/reset" element={<ResetPage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
