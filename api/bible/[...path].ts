@@ -5,8 +5,12 @@ export default async function handler(req: any, res: any) {
   }
 
   const url = new URL(req.url, `https://${req.headers.host || 'localhost'}`);
+  url.searchParams.delete('...path');
+  url.searchParams.delete('path');
+
   const upstreamPath = url.pathname.replace(/^\/api\/bible/, '') || '/bibles';
-  const target = `https://rest.api.bible/v1${upstreamPath}${url.search}`;
+  const query = url.searchParams.toString();
+  const target = `https://rest.api.bible/v1${upstreamPath}${query ? `?${query}` : ''}`;
 
   const upstream = await fetch(target, {
     headers: { 'api-key': apiKey },
